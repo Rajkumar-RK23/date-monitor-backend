@@ -6,6 +6,7 @@ import { UsersModule } from './users/users.module';
 import { PeriodsModule } from './periods/periods.module';
 import { SchedulerModule } from './scheduler/scheduler.module';
 import { EmailModule } from './email/email.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -17,22 +18,44 @@ import { EmailModule } from './email/email.module';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
-        const dbHost = config.get<string>('MYSQLHOST') || config.get<string>('MYSQL_HOST') || config.get<string>('DB_HOST') || 'turntable.proxy.rlwy.net';
-        const dbPort = config.get<string>('MYSQLPORT') || config.get<string>('MYSQL_PORT') || config.get<string>('DB_PORT') || '29943';
-        const dbUser = config.get<string>('MYSQLUSER') || config.get<string>('MYSQL_USER') || config.get<string>('DB_USERNAME') || 'root';
-        const dbPassword = config.get<string>('MYSQLPASSWORD') || config.get<string>('MYSQL_PASSWORD') || config.get<string>('DB_PASSWORD') || 'sUjUoSIHSAsLOWyEKLYQArUWsxkIXwrW';
-        const dbName = config.get<string>('MYSQLDATABASE') || config.get<string>('MYSQL_DATABASE') || config.get<string>('DB_DATABASE') || 'railway';
+        const databaseUrl = config.get<string>('DATABASE_URL');
+        const useSsl = config.get<string>('DB_SSL') !== 'false';
+        const ssl = useSsl ? { rejectUnauthorized: false } : false;
+
+        if (databaseUrl) {
+          return {
+            type: 'postgres',
+            url: databaseUrl,
+            ssl,
+            autoLoadEntities: true,
+            synchronize: false,
+            logging: config.get<string>('NODE_ENV') !== 'production',
+          };
+        }
+
+        const dbHost = config.get<string>('DB_HOST');
+        const dbPort = config.get<string>('DB_PORT') || '5432';
+        const dbUser = config.get<string>('DB_USERNAME');
+        const dbPassword = config.get<string>('DB_PASSWORD');
+        const dbName = config.get<string>('DB_DATABASE') || 'postgres';
+
+        if (!dbHost || !dbUser || !dbPassword) {
+          throw new Error(
+            'Missing PostgreSQL configuration: set DATABASE_URL or DB_HOST, DB_USERNAME, DB_PASSWORD in environment',
+          );
+        }
 
         return {
-          type: 'mysql',
-          host: dbHost || 'turntable.proxy.rlwy.net',
-          port: parseInt(dbPort || '29943', 10),
-          username: dbUser || 'root',
-          password: dbPassword || 'sUjUoSIHSAsLOWyEKLYQArUWsxkIXwrW',
-          database: dbName || 'railway',
+          type: 'postgres',
+          host: dbHost,
+          port: parseInt(dbPort, 10),
+          username: dbUser,
+          password: dbPassword,
+          database: dbName,
+          ssl,
           autoLoadEntities: true,
           synchronize: false,
-          logging: true,
+          logging: config.get<string>('NODE_ENV') !== 'production',
         };
       },
     }),
@@ -42,6 +65,7 @@ import { EmailModule } from './email/email.module';
     PeriodsModule,
     SchedulerModule,
     EmailModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}

@@ -1,11 +1,19 @@
-import { Controller, Get, UseGuards, Request, Put, Body, ValidationPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  UseGuards,
+  Request,
+  Put,
+  Body,
+  ValidationPipe,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtGuard } from '../auth/guards/jwt.guard';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Controller('users')
 export class UsersController {
-  constructor(private usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) {}
 
   @Get('profile')
   @UseGuards(JwtGuard)
@@ -15,7 +23,14 @@ export class UsersController {
 
   @Put('profile')
   @UseGuards(JwtGuard)
-  async updateProfile(@Request() req, @Body(ValidationPipe) dto: UpdateProfileDto) {
-    return this.usersService.updateProfile(req.user.id, dto as any);
+  async updateProfile(
+    @Request() req,
+    @Body(ValidationPipe) dto: UpdateProfileDto,
+  ) {
+    const data = await this.usersService.updateProfile(req.user.id, dto);
+    return {
+      message: 'Profile updated successfully',
+      data,
+    };
   }
 }

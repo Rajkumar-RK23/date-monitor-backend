@@ -1,11 +1,20 @@
-import { IsEmail, IsOptional } from 'class-validator';
+import { IsBoolean, IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 
 export class UpdateProfileDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  name?: string;
+
   @IsOptional()
   @IsEmail()
   email?: string;
 
   @IsOptional()
   @IsEmail()
-  husbandEmail?: string;
+  husbandEmail?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  partnerNotificationsEnabled?: boolean;
 }

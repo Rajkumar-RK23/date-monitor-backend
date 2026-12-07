@@ -11,9 +11,9 @@ import { User } from '../../users/entities/user.entity';
 
 @Entity('periods')
 export class Period {
-  @PrimaryGeneratedColumn({ unsigned: true })
+  @PrimaryGeneratedColumn()
   id: number;
-  @Column({ name: 'user_id', type: 'int', unsigned: true })
+  @Column({ name: 'user_id', type: 'int' })
   userId: number;
 
   @Column({ name: 'start_date', type: 'date' })
@@ -28,8 +28,11 @@ export class Period {
   @Column({ name: 'reminder_date', type: 'date' })
   reminderDate: Date;
 
-  @Column({ name: 'is_notified', type: 'tinyint', default: 0 })
+  @Column({ name: 'is_notified', type: 'boolean', default: false })
   isNotified: boolean;
+
+  @Column({ name: 'confirm_token', type: 'varchar', length: 128, nullable: true })
+  confirmToken: string | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
